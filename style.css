@@ -1,0 +1,53 @@
+/* Elfi Tokatla - stiller */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1b5e20;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  touch-action: manipulation; overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+
+#stage { position: relative; width: 100%; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden;
+  background: radial-gradient(circle at 80% 8%, #fff9c4 0 8%, transparent 9%),
+              linear-gradient(#a5e8ff 0%, #d8f6c4 45%, #7ccf5a 62%, #4caf50 100%); }
+.trees { position: absolute; left: 0; bottom: 18%; width: 100%; height: 40%; }
+#stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%;
+  background: linear-gradient(#43a047, #2e7d32); }
+
+/* Elf */
+#elfWrap { position: absolute; left: 50%; top: 50%; width: min(78vw, 340px, 56vh); aspect-ratio: 220 / 300; z-index: 3;
+  margin-left: calc(min(78vw, 340px, 56vh) / -2); transform: translateY(-46%); }
+#elf { width: 100%; height: 100%; overflow: visible; touch-action: manipulation; }
+#head { transform-box: view-box; transform-origin: 110px 195px; cursor: pointer; }
+#hair { transform-box: view-box; transform-origin: 110px 120px; }
+#feat { transform-box: view-box; transform-origin: 110px 128px; }
+/* Ifade durumları */
+#elf .p-normal, #elf .p-slapped, #elf .p-dizzy, #stars { display: none; }
+#elf.state-normal .p-normal, #elf.state-slapped .p-slapped, #elf.state-dizzy .p-dizzy, #elf.state-dizzy #stars { display: inline; }
+#stars { pointer-events: none; }
+#starsSpin { transform-origin: 0 0; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Konuşma balonu */
+#bubble { pointer-events: none; position: absolute; left: 50%; top: -8%; transform: translateX(-50%); z-index: 6; max-width: 92%; min-width: 120px;
+  padding: 8px 12px; border-radius: 16px; background: #fff; color: #333; font-weight: 700; font-size: 15px; text-align: center;
+  box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+#bubble::after { content: ""; position: absolute; left: 50%; bottom: -9px; margin-left: -9px; border: 9px solid transparent; border-top-color: #fff; border-bottom: 0; }
+#bubble[hidden] { display: none; }
+
+/* Efektler */
+#fx { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+.pop { position: absolute; transform: translate(-50%, -50%); font-weight: 900; font-size: 34px; color: #ffeb3b;
+  -webkit-text-stroke: 2px #b71c1c; paint-order: stroke fill; text-shadow: 0 3px 0 #b71c1c; white-space: nowrap;
+  animation: pop .6s ease-out forwards; }
+.pop .hand { display: block; font-size: 52px; text-align: center; -webkit-text-stroke: 0; text-shadow: none; }
+#hint { position: absolute; left: 0; right: 0; bottom: 7%; z-index: 4; text-align: center; color: #fff; font-weight: 800; font-size: 20px;
+  text-shadow: 0 2px 0 rgba(0,0,0,.4); pointer-events: none; transition: opacity .4s; }
+#hint.gone { opacity: 0; }
+.pop.big { font-size: clamp(30px, 10vw, 54px); white-space: nowrap; }
+@keyframes pop { 0% { transform: translate(-50%,-50%) scale(.3) rotate(-12deg); opacity: 1; }
+  25% { transform: translate(-50%,-70%) scale(1.25) rotate(6deg); } 100% { transform: translate(-50%,-150%) scale(1) rotate(0); opacity: 0; } }
+
+/* Ekranlar */
+@media (prefers-reduced-motion: reduce) {
+  .pop { animation-duration: .01s; }
+  #starsSpin { animation: none; }
+}
+
