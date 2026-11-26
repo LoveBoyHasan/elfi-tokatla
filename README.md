@@ -2,7 +2,7 @@
 
 "Elfi Tokatla", kendini beğenmiş bir elfin yüzüne tokat attığın çok basit bir tarayıcı oyunudur. Telefonda ve bilgisayarda çalışır; kurulum veya derleme gerekmez, `index.html` dosyasını açmak yeterlidir.
 
-**Nasıl oynanır:** Elfin yüzüne dokun ya da tıkla, tokatla! Kafası vuruş yönünün tersine savrulur. Art arda hızlı tokat atarsan sürpriz bir şey olur. Yeterince tokattan sonra elf bayılır, sonra yeniden ayağa kalkar.
+**Nasıl oynanır:** Elfin yüzüne dokun ya da tıkla, tokatla! Kafası vuruş yönünün tersine savrulur. Art arda hızlı tokat atarsan sürpriz bir şey olur. Elf, ancak uzun süre aralıksız hızlı tokat atarsan bayılır; sonra sersem sersem ayağa kalkar. Ne kadar çok tokatlarsan, elf o kadar yeni laflar bulur.
 
 Oyun hiçbir veri saklamaz: çerez (cookie) yok, localStorage yok, ağ isteği yok.
 

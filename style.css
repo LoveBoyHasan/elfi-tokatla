@@ -19,8 +19,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1b5e20;
 #hair { transform-box: view-box; transform-origin: 110px 120px; }
 #feat { transform-box: view-box; transform-origin: 110px 128px; }
 /* Ifade durumları */
-#elf .p-normal, #elf .p-slapped, #elf .p-dizzy, #stars { display: none; }
-#elf.state-normal .p-normal, #elf.state-slapped .p-slapped, #elf.state-dizzy .p-dizzy, #elf.state-dizzy #stars { display: inline; }
+#elf .p-normal, #elf .p-slapped, #elf .p-dizzy, #elf .p-daze, #stars { display: none; }
+#elf.state-normal .p-normal, #elf.state-slapped .p-slapped, #elf.state-dizzy .p-dizzy, #elf.state-dizzy #stars, #elf.state-daze #stars { display: inline; }
+#elf.state-daze .p-daze, #elf.state-snap .p-daze { display: inline; }
+#elf.state-daze #stars { transform: translate(110px, 40px) scale(.65, .3); }
+#elf.state-daze #starsSpin { animation-duration: 1.8s; }
 #stars { pointer-events: none; }
 #starsSpin { transform-origin: 0 0; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -42,10 +45,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1b5e20;
   text-shadow: 0 2px 0 rgba(0,0,0,.4); pointer-events: none; transition: opacity .4s; }
 #hint.gone { opacity: 0; }
 .pop.big { font-size: clamp(30px, 10vw, 54px); white-space: nowrap; }
-/* Bayılınca yükselen "z" harfleri */
-.zz { position: absolute; z-index: 9; transform: translate(-50%, -50%); font-size: 30px; font-weight: 900; color: #fff;
-  text-shadow: 0 2px 0 #1565c0, 0 0 6px #1565c0; pointer-events: none; animation: zfloat 1.4s ease-out forwards; }
-@keyframes zfloat { from { transform: translate(-50%, -50%) scale(.6); opacity: 1; } to { transform: translate(-30%, -230%) scale(1.3); opacity: 0; } }
 @keyframes pop { 0% { transform: translate(-50%,-50%) scale(.3) rotate(-12deg); opacity: 1; }
   25% { transform: translate(-50%,-70%) scale(1.25) rotate(6deg); } 100% { transform: translate(-50%,-150%) scale(1) rotate(0); opacity: 0; } }
 

@@ -5,26 +5,26 @@
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var el = {
-    stage: $('stage'), elf: $('elf'), head: $('head'), hair: $('hair'), feat: $('feat'), face: $('face'),
+    stage: $('stage'), elf: $('elf'), stars: $('stars'), head: $('head'), hair: $('hair'), feat: $('feat'), face: $('face'),
     bubble: $('bubble'), fx: $('fx'), hint: $('hint'), printL: $('printL'), printR: $('printR')
   };
 
   // Konuşma havuzları: her biri "karıştırılmış torba" (tükenene dek tekrar yok, art arda aynı satır yok)
-  var SLAP_LINES = ['Saçımı bozma!', 'Bu yüz sigortalı!', 'Elf hakları ihlal ediliyor!', 'Ok yayım nerede?!',
-    'Hiç acımadı... aslında acıdı.', 'Bunu konseye bildireceğim!', 'Kulaklarıma dokunma!', 'Ben bir asilim!',
-    'Annemi arıyorum!', 'Ben ölümsüzüm, sen değilsin!', '900 yaşındayım, saygı!', 'Yanağım! Peri kızları görmesin!',
-    'Bu bir tokat mıydı? Sinek gibiydi.', 'Güzelliğime kıskançlık bu!', 'Çok şükür, kulaklar sağlam.',
-    'Ormandaki en yakışıklıyım, dur!', 'Ok atarım ha, uyarıyorum!', 'Bu tokat bana yakıştı mı?',
-    'Hıh! Hissetmedim bile.', 'Bu yanak sanatsal değeri yüksek!', 'Ağaçlar şahit, rezil oldum!',
-    'Dur, saçım rüzgârda daha güzel!', 'Elfler tokat yemez, ben istisnayım.', 'Pardon, rahatsız olmuş gibiyim.',
-    'Gülüşümü bozamazsın!', 'Bu olay tarihe geçecek!', 'Önce nazikçe sorsaydın!', 'Neden ben, neden hep ben?',
-    'Kulağım çınlıyor... ya da yüzüm.', 'Mızrak yerine tokat, çok şık.'];
-  var SPIN_LINES = ['Dünya dönüyor mu, ben mi?', 'Kaç tane güneş var?', 'Yıldızlar... çok güzel...',
-    'Başım... bir dakika... iki dakika...', 'Bu yer çekimi bana mı kızgın?', 'Her yer elf... yani ben!',
+  // Tokat repliği kademeleri: ne kadar çok tokat atılırsa, o kadar geç açılan satırlar (min = açılma toplamı)
+  var SLAP_TIERS = [
+    { min: 0, lines: ['AAAAAAAA', 'Saçımı bozma!', 'Kulaklarıma dokunma!', 'Gıdıklandım sadece.', 'Yanağım zaten kırmızıydı.',
+      'Ok yayım nerede?!', 'Hmm, ilginç bir rüzgâr.', 'Tamam, ısındım bak.'] },
+    { min: 15, lines: ['Yeter ama ya!', 'Bırak şu eli, bırak!', 'Elf hakları ihlal ediliyor!', 'Bunu konseye bildireceğim!',
+      'Dur diyorum, DUR!', 'Yanağım ütü değil!', 'Hey! HEY! HEEEY!', 'Orman her şeyi görüyor!'] },
+    { min: 40, lines: ['Lütfen ya lütfeeen!', 'Her şeyi veririm, ok bile!', 'Af! AAF! AAAAF!', 'Dur, ağlayacağım! Ağlıyorum!',
+      'Kulaklarım! KULAKLARIM!', 'Pazarlık yapalım mı?!', 'Söz, bir daha böbürlenmem!', 'Yardım edin! Kimse yok mu?!'] },
+    { min: 80, lines: ['AAAAAAAAAAAAAAAAAAA', 'BİP BİP BİP BİP BİP', 'Ben bir patlıcanım artık!', 'NOLUYOOOR YAAA?!',
+      'Tavuk tavuk TAVUUUK!', 'Hamsi mi oldum ben?!', 'Yanağım kıyamete uyandı!', 'Kulağıma peynir kaçtı!'] }
+  ];
+  var SPIN_LINES = ['DUKTUR YOK MU DUKTUR', 'Başım... bir dakika... iki dakika...', 'Bu yer çekimi bana mı kızgın?',
     'Ağaçlar dans ediyor mu?', 'Kulaklarım pervane gibi döndü!'];
-  var WAKE_LINES = ['Bayılmadım, meditasyon yapıyordum.', 'Ben... ben iyiyim.', 'Neredeyim? Kimim? Çok yakışıklıyım.',
-    'Yerdeki yaprakları inceliyordum.', 'Kimse görmedi, değil mi?', 'Tamam, bir saniyeliğine dinlendim.',
-    'Saçım yerinde mi? Önemli olan o.', 'Ben düşmedim, yere indim.', 'Hiçbir şey olmadı, devam.', 'Bu planın bir parçasıydı!'];
+  var WAKE_LINES = ['LÜLÜLÜÜ', 'Bayılmadım, meditasyon yapıyordum.', 'Yerdeki yaprakları inceliyordum.',
+    'Saçım yerinde mi? Önemli olan o.', 'Ben düşmedim, yere indim.', 'Bu planın bir parçasıydı!'];
 
   // Karıştırılmış torba: tükenince yeniden karıştırır, son gösterilen satırı tekrar etmez
   function makeBag(list) {
@@ -39,15 +39,24 @@
       return last;
     };
   }
-  var nextSlapLine = makeBag(SLAP_LINES), nextSpinLine = makeBag(SPIN_LINES), nextWakeLine = makeBag(WAKE_LINES);
+  // Hangi kademeden çekileceği: açık olanların en yükseğinden %70, aksi halde rastgele daha düşük açık kademeden
+  function pickTier(total, rnd) {
+    var n = 0;
+    while (n + 1 < SLAP_TIERS.length && total >= SLAP_TIERS[n + 1].min) n++;
+    if (n === 0 || rnd() < 0.7) return n;
+    return Math.floor(rnd() * n);
+  }
+  SLAP_TIERS.forEach(function (t) { t.next = makeBag(t.lines); });
+  function nextSlapLine() { return SLAP_TIERS[pickTier(S.total, Math.random)].next(); }
+  var nextSpinLine = makeBag(SPIN_LINES), nextWakeLine = makeBag(WAKE_LINES);
 
   var RALLY_GAP = 700, STREAK_GAP = 450, STREAK_GOAL = 5, KO_MS = 1500;
-  var FALL_MS = 700, LIE_MS = 2500, UP_MS = 1000, SHAKE_MS = 600; // bayılma zaman çizelgesi
+  var FALL_MS = 700, LIE_MS = 2500, UP_MS = 1000, SHAKE_MS = 600, DAZE_MS = reduced ? 2000 : 2500; // bayılma zaman çizelgesi
 
-  var S = { streak: 0, lastSlap: 0, ko: false, faint: false, rally: 0, thr: 0, hinted: false, stateTimer: 0, bubbleTimer: 0, koTimer: 0, ft: [] };
-  function rollThreshold() { S.thr = 20 + Math.floor(Math.random() * 6); } // 20-25 art arda tokat
+  var S = { streak: 0, lastSlap: 0, ko: false, faint: false, rally: 0, total: 0, daze: false, thr: 0, hinted: false, stateTimer: 0, bubbleTimer: 0, koTimer: 0, ft: [] };
+  function rollThreshold() { S.thr = 28 + Math.floor(Math.random() * 7); } // 28-34 art arda tokat
   rollThreshold();
-  var anims = { elf: null, head: null, hair: null, feat: null, stage: null, printL: null, printR: null };
+  var anims = { elf: null, stars: null, head: null, hair: null, feat: null, stage: null, printL: null, printR: null };
 
   // --- Ses: Web Audio ile üretilen "ŞLAP" ---
   var ctx = null, noiseBuf = null, master = null;
@@ -131,8 +140,8 @@
   }
 
   // --- Tokat ---
-  function printHit(key, ms) { // vurulan yanakta kırmızı el izi, 1.5 sn'de silinir
-    play(key, el[key], [{ opacity: 0.75 }, { opacity: 0.75, offset: ms ? 0.9 : 0.25 }, { opacity: 0 }], { duration: ms || 1500 });
+  function printHit(key, ms, hold) { // vurulan yanakta kırmızı el izi, 1.5 sn'de silinir
+    play(key, el[key], [{ opacity: 0.75 }, { opacity: 0.75, offset: hold || 0.25 }, { opacity: 0 }], { duration: ms || 1500 });
   }
 
   // 5 hızlı tokat: 360° dönüş + sersemleme
@@ -161,13 +170,21 @@
   }
 
   // Bayılma: ayaklardan devrilir, yatar, sendeleyerek kalkar (tek WAAPI zaman çizelgesi, bitince sıfırlanır)
+  function clearFaintTimers() { // olası eski bayılma/sersemleme zamanlayıcılarını ve animasyonlarını temizle
+    S.ft.forEach(clearTimeout); S.ft = [];
+    ['elf', 'stars'].forEach(function (k) { if (anims[k]) { anims[k].cancel(); anims[k] = null; } });
+    S.daze = false;
+  }
+
   function faint(dir) {
     S.faint = true; S.ko = false;
     clearTimeout(S.stateTimer); clearTimeout(S.koTimer); clearTimeout(S.bubbleTimer);
     el.bubble.hidden = true;
     ['head', 'hair', 'feat', 'stage'].forEach(function (k) { if (anims[k]) { anims[k].cancel(); anims[k] = null; } });
     setState('dizzy');
-    printHit('printL', 3300); printHit('printR', 3300);
+    clearFaintTimers();
+    var holdMs = FALL_MS + LIE_MS + UP_MS, fadeMs = holdMs + DAZE_MS + SHAKE_MS;
+    printHit('printL', fadeMs, holdMs / fadeMs); printHit('printR', fadeMs, holdMs / fadeMs);
 
     var u = el.elf.getBoundingClientRect().width / 220, A = reduced ? 0 : 88, S1 = reduced ? 0.7 : 0.62, OP = reduced ? 0.4 : 1;
     var SH = reduced ? 0 : -dir * 250 * u * S1 / 2;           // yatan elfi sahnenin ortasına doğru kaydır
@@ -198,24 +215,26 @@
         { transform: 'translateX(' + (-dir * 3) + 'px)' }, { transform: 'translateX(0)' }], { duration: 150 });
       popText(st.width / 2, st.height * 0.28, 'BAYILDI!', 'big');
     });
-    [900, 1500, 2100, 2700].forEach(function (ms, i) { // yatan kafanın üstünde süzülen "z"ler
-      at(ms, function () {
-        var r = el.face.getBoundingClientRect(), z = document.createElement('div');
-        z.className = 'zz'; z.textContent = i % 2 ? 'Z' : 'z';
-        z.style.left = (r.left + r.width / 2 - st.left) + 'px'; z.style.top = (r.top - st.top) + 'px';
-        el.fx.appendChild(z);
-        setTimeout(function () { if (z.parentNode) z.parentNode.removeChild(z); }, 1500);
-      });
-    });
     at(up, function () { slapSound('boing'); });
-    at(total, function () { // ayağa kalktı: kafa sallama + uyanma repliği
+    at(total, function () { // ayağa kalktı: sersemlemiş, sallanan hâl
+      S.faint = false; S.daze = true; S.rally = 0; S.streak = 0; S.lastSlap = 0; rollThreshold();
+      setState('daze');
       say(nextWakeLine());
-      play('head', el.head, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(-8deg)' },
+      if (!reduced) {
+        var sw = function (ms, x, y, a) { return { offset: ms / DAZE_MS, easing: 'ease-in-out', transform: 'translate(' + x + 'px,' + y + 'px) rotate(' + a + 'deg)' }; };
+        play('elf', el.elf, [sw(0, 0, 0, 0), sw(400, 0, 0, 7), sw(1000, 0, 0, -7), sw(1300, 0, 0, -5), sw(1400, 6, 5, -2), // tökezleme: sıçrama + çökme
+          sw(1500, 6, 0, -2), sw(1750, 3, 0, 3), sw(2000, 0, 0, 5), sw(DAZE_MS, 0, 0, 0)], { duration: DAZE_MS });
+        play('stars', el.stars, [{ opacity: 1 }, { opacity: 0.8, offset: 0.5 }, { opacity: 0 }], { duration: DAZE_MS });
+      }
+    });
+    at(total + DAZE_MS, function () { // kendine gelir: hızlı kafa sallama
+      S.daze = false; setState('snap');
+      if (!reduced) play('head', el.head, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(-8deg)' },
         { transform: 'rotate(6deg)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(0deg)' }], { duration: SHAKE_MS });
     });
-    at(total + SHAKE_MS, function () { // her şeyi sıfırla
-      S.ft = []; S.faint = false; S.rally = 0; S.streak = 0; S.lastSlap = 0; rollThreshold();
-      if (anims.elf) { anims.elf.cancel(); anims.elf = null; }
+    at(total + DAZE_MS + SHAKE_MS, function () { // her şeyi sıfırla
+      S.ft = []; S.faint = false; S.daze = false;
+      ['elf', 'stars'].forEach(function (k) { if (anims[k]) { anims[k].cancel(); anims[k] = null; } });
       setState('normal');
     });
   }
@@ -238,10 +257,11 @@
 
     popText(e.clientX - st.left, e.clientY - st.top, '<span class="hand">🖐️</span>ŞAP!');
     printHit(hitLeft ? 'printL' : 'printR');
-    if (S.rally >= S.thr) { slapSound(); faint(dir); return; } // bayılma, 5'li seriden önceliklidir
+    S.total++;
+    if (!S.daze && S.rally >= S.thr) { slapSound(); faint(dir); return; } // bayılma, 5'li seriden önceliklidir
     if (S.ko) { slapSound(); return; }  // sersemleme sürerken dönüş bölünmez
 
-    if (S.streak >= STREAK_GOAL) { slapSound('ko'); knockout(); return; }
+    if (!S.daze && S.streak >= STREAK_GOAL) { slapSound('ko'); knockout(); return; }
     slapSound();
 
     var ang = reduced ? 8 : 32, tx = reduced ? 5 : 22, T = reduced ? 300 : 660;
@@ -279,9 +299,11 @@
       ], { duration: 120 });
     }
 
-    setState('slapped');
-    clearTimeout(S.stateTimer);
-    S.stateTimer = setTimeout(function () { setState('normal'); }, T * 0.85);
+    if (!S.daze) { // sersemlerken yüz ifadesi değişmez
+      setState('slapped');
+      clearTimeout(S.stateTimer);
+      S.stateTimer = setTimeout(function () { setState('normal'); }, T * 0.85);
+    }
 
     if (el.bubble.hidden && Math.random() < 1 / 4) say(nextSlapLine());
   }
