@@ -2,7 +2,7 @@
 
 "Elfi Tokatla", kendini beğenmiş bir elfin yüzüne tokat attığın çok basit bir tarayıcı oyunudur. Telefonda ve bilgisayarda çalışır; kurulum veya derleme gerekmez, `index.html` dosyasını açmak yeterlidir.
 
-**Nasıl oynanır:** Elfin yüzüne dokun ya da tıkla, tokatla! Kafası vuruş yönünün tersine savrulur. Art arda hızlı tokat atarsan sürpriz bir şey olur.
+**Nasıl oynanır:** Elfin yüzüne dokun ya da tıkla, tokatla! Kafası vuruş yönünün tersine savrulur. Art arda hızlı tokat atarsan sürpriz bir şey olur. Yeterince tokattan sonra elf bayılır, sonra yeniden ayağa kalkar.
 
 Oyun hiçbir veri saklamaz: çerez (cookie) yok, localStorage yok, ağ isteği yok.
 
@@ -10,7 +10,7 @@ Oyun hiçbir veri saklamaz: çerez (cookie) yok, localStorage yok, ağ isteği y
 
 1. GitHub'da yeni bir **herkese açık (public)** depo oluştur, örneğin `elfi-tokatla`.
 2. Dosyaları yükle. İki yol var:
-   - **Web arayüzü:** Depo sayfasında **Add file → Upload files** ile bu klasördeki tüm dosyaları (`index.html`, `style.css`, `game.js`, `README.md`, `.nojekyll`) sürükle-bırak yap ve **Commit changes** de.
+   - **Web arayüzü:** Depo sayfasında **Add file → Upload files** ile `index.html`, `style.css`, `game.js` ve `README.md` dosyalarını sürükle-bırak yap ve **Commit changes** de. (GitHub web arayüzü `.nojekyll` gibi gizli dosyaları kabul etmez; bu oyun için gerekli de değil, atlayabilirsin.)
    - **Git komutları:**
      ```
      git init
